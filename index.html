@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=Edge">
+  <meta name="description" content="DZU — изучение осетинского языка в мини-играх">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#F5EFE3">
+
+  <!-- iOS PWA meta tags & icons -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="DZU">
+  <link rel="apple-touch-icon" sizes="192x192" href="icons/Icon-192.png">
+  <link rel="apple-touch-icon" sizes="512x512" href="icons/Icon-512.png">
+
+  <!-- Favicon & Manifest -->
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="manifest" href="manifest.json">
+
+  <title>DZU</title>
+
+  <style>
+    :root {
+      --bg: #F5EFE3;
+      --surface: #FCF9F2;
+      --outline: #E3DAC9;
+      --accent: #54765B;
+      --accent-dark: #3B5440;
+      --accent-soft: #EAF0E4;
+      --text: #30382F;
+      --muted: #7C7F74;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      overscroll-behavior: none;
+    }
+
+    /* Splash screen (показывается только при запуске самого приложения) */
+    #splash {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: var(--bg);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.25s ease;
+    }
+
+    #splash.visible {
+      display: flex;
+    }
+
+    #splash img {
+      width: 120px;
+      height: auto;
+      display: block;
+    }
+
+    /* Умная заглушка */
+    #dzu-gate {
+      display: none;
+      min-height: 100dvh;
+      width: 100%;
+      padding: calc(20px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #dzu-gate.visible {
+      display: flex;
+    }
+
+    .gate-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border: 1.5px solid var(--outline);
+      border-radius: 30px;
+      padding: 28px 22px 24px;
+      box-shadow: 0 12px 32px rgba(48, 56, 47, 0.06);
+      text-align: center;
+    }
+
+    .app-icon-wrap {
+      width: 78px;
+      height: 78px;
+      margin: 0 auto 14px;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1.5px solid var(--outline);
+      box-shadow: 0 8px 20px rgba(84, 118, 91, 0.14);
+      background: var(--bg);
+    }
+
+    .app-icon-wrap img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 16px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      line-height: 1.18;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .subtitle {
+      margin: 0 0 20px;
+      font-size: 15px;
+      line-height: 1.42;
+      color: var(--muted);
+    }
+
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg);
+      border: 1.5px solid var(--outline);
+      border-radius: 20px;
+      padding: 12px 14px;
+    }
+
+    .step-num {
+      flex-shrink: 0;
+      width: 30px;
+      height: 30px;
+      border-radius: 11px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .step-text {
+      font-size: 14.5px;
+      line-height: 1.32;
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .step-text strong {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .inline-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      vertical-align: -4px;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--surface);
+      border: 1px solid var(--outline);
+      margin: 0 3px;
+      color: var(--accent);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 54px;
+      padding: 12px 20px;
+      border-radius: 20px;
+      border: 1.5px solid var(--accent);
+      background: var(--accent);
+      color: #fff;
+      font-size: 16.5px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.14s ease, opacity 0.14s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn.secondary {
+      background: var(--bg);
+      border-color: var(--outline);
+      color: var(--text);
+      margin-top: 10px;
+    }
+
+    .btn.disabled {
+      opacity: 0.72;
+      pointer-events: none;
+    }
+
+    .hint-note {
+      margin-top: 14px;
+      font-size: 13px;
+      line-height: 1.38;
+      color: var(--muted);
+    }
+
+    /* Мягкая стрелка вниз для Safari на iPhone */
+    .safari-arrow {
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 700;
+      animation: bounceDown 1.6s ease-in-out infinite;
+    }
+
+    @keyframes bounceDown {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(7px); }
+    }
+  </style>
+
+  <script id="splash-screen-script">
+    function removeSplashFromWeb() {
+      var s = document.getElementById("splash");
+      if (s) {
+        s.style.opacity = "0";
+        setTimeout(function () {
+          if (s && s.parentNode) s.parentNode.removeChild(s);
+        }, 260);
+      }
+      var b = document.getElementById("splash-branding");
+      if (b && b.parentNode) b.parentNode.removeChild(b);
+      document.body.style.backgroundColor = "#F5EFE3";
+    }
+
+    window.addEventListener("flutter-first-frame", function () {
+      removeSplashFromWeb();
+    });
+  </script>
+</head>
+<body>
+  <!-- Экран загрузки (включается только в режиме приложения) -->
+  <picture id="splash">
+    <source srcset="splash/img/light-1x.png 1x, splash/img/light-2x.png 2x, splash/img/light-3x.png 3x, splash/img/light-4x.png 4x">
+    <img aria-hidden="true" src="splash/img/light-1x.png" alt="DZU">
+  </picture>
+
+  <!-- Контейнер умной заглушки -->
+  <main id="dzu-gate" aria-live="polite"></main>
+
+  <script>
+    (function () {
+      // Настройки для релиза (потом просто впишешь свои ссылки)
+      var LANDING_URL = ""; // Например: "https://dzuapp.ru"
+      var RUSTORE_URL = ""; // Например: "https://www.rustore.ru/catalog/app/..."
+
+      var params = new URLSearchParams(window.location.search);
+      var isDev = params.get("dev") === "1";
+      var preview = params.get("preview"); // safari | inapp | android | desktop
+
+      var ua = navigator.userAgent || "";
+      var isIOS = /iPad|iPhone|iPod/.test(ua) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      var isAndroid = /Android/i.test(ua);
+
+      // Запущено ли уже с иконки рабочего стола (PWA standalone)
+      var isStandalone =
+        window.navigator.standalone === true ||
+        (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+
+      // Если это установленное PWA на телефоне или режим разработки ?dev=1 — запускаем Flutter
+      if ((isStandalone && !preview) || (isDev && !preview)) {
+        var splash = document.getElementById("splash");
+        if (splash) splash.classList.add("visible");
+
+        var script = document.createElement("script");
+        script.src = "flutter_bootstrap.js";
+        script.async = true;
+        document.body.appendChild(script);
+        return;
+      }
+
+      // Проверка: настоящий Safari на iPhone или встроенный браузер (Telegram / VK / Chrome / Yandex)
+      var isOtherIOSBrowser = /CriOS|FxiOS|EdgiOS|OPiOS|YaBrowser|DuckDuckGo|Instagram|FBAN|FBAV|VKClient|Telegram|WhatsApp|Snapchat|Line\//i.test(ua);
+      var isIOSSafari = isIOS && /Safari/i.test(ua) && !isOtherIOSBrowser;
+
+      // Выбираем, какой экран заглушки показать
+      var mode = preview;
+      if (!mode) {
+        if (isIOSSafari) {
+          mode = "safari";
+        } else if (isIOS) {
+          mode = "inapp";
+        } else if (isAndroid) {
+          mode = "android";
+        } else {
+          mode = "desktop";
+        }
+      }
+
+      // Если на ПК и уже задан адрес главной витрины — перенаправляем туда
+      if (mode === "desktop" && !preview && LANDING_URL) {
+        window.location.replace(LANDING_URL);
+        return;
+      }
+
+      var shareSvg =
+        '<span class="inline-icon" aria-hidden="true">' +
+        '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
+        '<path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>' +
+        '</svg></span>';
+
+      var plusSvg =
+        '<span class="inline-icon" aria-hidden="true">' +
+        '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">' +
+        '<path d="M12 5v14M5 12h14"/>' +
+        '</svg></span>';
+
+      var compassSvg =
+        '<span class="inline-icon" aria-hidden="true">' +
+        '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+        '<circle cx="12" cy="12" r="9"/><polygon points="15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5 15.5 8.5"/>' +
+        '</svg></span>';
+
+      var gate = document.getElementById("dzu-gate");
+      var html = "";
+
+      if (mode === "safari") {
+        html =
+          '<section class="gate-card">' +
+          '  <div class="app-icon-wrap"><img src="icons/Icon-192.png" alt="DZU"></div>' +
+          '  <div class="badge">Установка на iPhone</div>' +
+          '  <h1>Установи DZU на экран «Домой»</h1>' +
+          '  <p class="subtitle">Приложение откроется на весь экран, как из App Store — без полосок браузера.</p>' +
+          '  <div class="steps">' +
+          '    <div class="step">' +
+          '      <div class="step-num">1</div>' +
+          '      <div class="step-text">Нажми кнопку <strong>«Поделиться»</strong> ' + shareSvg + ' внизу экрана Safari</div>' +
+          '    </div>' +
+          '    <div class="step">' +
+          '      <div class="step-num">2</div>' +
+          '      <div class="step-text">Пролистай вниз и выбери <strong>«На экран „Домой“»</strong> ' + plusSvg + '</div>' +
+          '    </div>' +
+          '    <div class="step">' +
+          '      <div class="step-num">3</div>' +
+          '      <div class="step-text">Нажми <strong>«Добавить»</strong> и открой иконку <strong>DZU</strong> с рабочего стола</div>' +
+          '    </div>' +
+          '  </div>' +
+          '  <p class="hint-note">Байрай! Весь прогресс и словарь сохраняются прямо на твоём iPhone.</p>' +
+          '</section>' +
+          '<div class="safari-arrow" aria-hidden="true">' +
+          '  <span>Кнопка «Поделиться» внизу</span>' +
+          '  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">' +
+          '    <path d="M12 5v14"/><path d="M19 12l-7 7-7-7"/>' +
+          '  </svg>' +
+          '</div>';
+      } else if (mode === "inapp") {
+        html =
+          '<section class="gate-card">' +
+          '  <div class="app-icon-wrap"><img src="icons/Icon-192.png" alt="DZU"></div>' +
+          '  <div class="badge">Нужен браузер Safari</div>' +
+          '  <h1>Открой эту страницу в Safari</h1>' +
+          '  <p class="subtitle">Встроенный браузер не умеет добавлять приложения на экран «Домой».</p>' +
+          '  <div class="steps">' +
+          '    <div class="step">' +
+          '      <div class="step-num">1</div>' +
+          '      <div class="step-text">Нажми значок <strong>Safari</strong> ' + compassSvg + ' внизу справа (или меню «•••» → «Открыть в Safari»)</div>' +
+          '    </div>' +
+          '    <div class="step">' +
+          '      <div class="step-num">2</div>' +
+          '      <div class="step-text">Или скопируй ссылку кнопкой ниже и вставь её в <strong>Safari</strong></div>' +
+          '    </div>' +
+          '  </div>' +
+          '  <div style="margin-top:16px">' +
+          '    <button type="button" class="btn" id="copy-link-btn">Скопировать ссылку</button>' +
+          '  </div>' +
+          '</section>';
+      } else if (mode === "android") {
+        var rustoreBtn = RUSTORE_URL
+          ? '<a class="btn" href="' + RUSTORE_URL + '">Скачать в RuStore</a>'
+          : '<span class="btn disabled">Скоро в RuStore</span>';
+
+        html =
+          '<section class="gate-card">' +
+          '  <div class="app-icon-wrap"><img src="icons/Icon-192.png" alt="DZU"></div>' +
+          '  <div class="badge">Приложение для Android</div>' +
+          '  <h1>Скачай DZU для Android</h1>' +
+          '  <p class="subtitle">Эта страница предназначена для установки на iPhone. Для Android есть полноценное приложение с быстрой работой и вибрацией.</p>' +
+          '  ' + rustoreBtn +
+          (LANDING_URL ? '<a class="btn secondary" href="' + LANDING_URL + '">О приложении DZU</a>' : '') +
+          '</section>';
+      } else {
+        html =
+          '<section class="gate-card">' +
+          '  <div class="app-icon-wrap"><img src="icons/Icon-192.png" alt="DZU"></div>' +
+          '  <div class="badge">Мобильное приложение</div>' +
+          '  <h1>Открой DZU с телефона</h1>' +
+          '  <p class="subtitle">Сейчас DZU работает на Android и iPhone. Открой эту ссылку на iPhone в Safari, чтобы установить приложение на экран «Домой».</p>' +
+          '  <button type="button" class="btn" id="copy-link-btn">Скопировать ссылку</button>' +
+          (LANDING_URL ? '<a class="btn secondary" href="' + LANDING_URL + '">Перейти на главную</a>' : '') +
+          '</section>';
+      }
+
+      gate.innerHTML = html;
+      gate.classList.add("visible");
+
+      var copyBtn = document.getElementById("copy-link-btn");
+      if (copyBtn) {
+        copyBtn.addEventListener("click", function () {
+          var url = window.location.href.split("?")[0];
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url).then(function () {
+              copyBtn.textContent = "Ссылка скопирована ✓";
+            });
+          } else {
+            var ta = document.createElement("textarea");
+            ta.value = url;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+            copyBtn.textContent = "Ссылка скопирована ✓";
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
