@@ -5,7 +5,7 @@
 
   <meta charset="UTF-8">
   <meta http-equiv="X-UA-Compatible" content="IE=Edge">
-  <meta name="description" content="DZU — изучение осетинского языка в мини-играх">
+  <meta name="description" content="DZU - изучение осетинского языка в мини-играх">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#F5EFE3">
 
@@ -51,7 +51,6 @@
       overscroll-behavior: none;
     }
 
-    /* Splash screen (показывается только при запуске самого приложения) */
     #splash {
       display: none;
       position: fixed;
@@ -73,7 +72,6 @@
       display: block;
     }
 
-    /* Умная заглушка */
     #dzu-gate {
       display: none;
       min-height: 100dvh;
@@ -244,7 +242,6 @@
       color: var(--muted);
     }
 
-    /* Мягкая стрелка вниз для Safari на iPhone */
     .safari-arrow {
       margin-top: 18px;
       display: flex;
@@ -283,13 +280,11 @@
   </script>
 </head>
 <body>
-  <!-- Экран загрузки (включается только в режиме приложения) -->
   <picture id="splash">
     <source srcset="splash/img/light-1x.png 1x, splash/img/light-2x.png 2x, splash/img/light-3x.png 3x, splash/img/light-4x.png 4x">
     <img aria-hidden="true" src="splash/img/light-1x.png" alt="DZU">
   </picture>
 
-  <!-- Контейнер умной заглушки -->
   <main id="dzu-gate" aria-live="polite"></main>
 
   <script>
@@ -307,12 +302,10 @@
         (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
       var isAndroid = /Android/i.test(ua);
 
-      // Запущено ли уже с иконки рабочего стола (PWA standalone)
       var isStandalone =
         window.navigator.standalone === true ||
         (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
 
-      // Если это установленное PWA на телефоне или режим разработки ?dev=1 — запускаем Flutter
       if ((isStandalone && !preview) || (isDev && !preview)) {
         var splash = document.getElementById("splash");
         if (splash) splash.classList.add("visible");
@@ -324,11 +317,9 @@
         return;
       }
 
-      // Проверка: настоящий Safari на iPhone или встроенный браузер (Telegram / VK / Chrome / Yandex)
       var isOtherIOSBrowser = /CriOS|FxiOS|EdgiOS|OPiOS|YaBrowser|DuckDuckGo|Instagram|FBAN|FBAV|VKClient|Telegram|WhatsApp|Snapchat|Line\//i.test(ua);
       var isIOSSafari = isIOS && /Safari/i.test(ua) && !isOtherIOSBrowser;
 
-      // Выбираем, какой экран заглушки показать
       var mode = preview;
       if (!mode) {
         if (isIOSSafari) {
@@ -342,7 +333,6 @@
         }
       }
 
-      // Если на ПК и уже задан адрес главной витрины — перенаправляем туда
       if (mode === "desktop" && !preview && LANDING_URL) {
         window.location.replace(LANDING_URL);
         return;
@@ -375,7 +365,7 @@
           '  <div class="app-icon-wrap"><img src="icons/Icon-192.png" alt="DZU"></div>' +
           '  <div class="badge">Установка на iPhone</div>' +
           '  <h1>Установи DZU на экран «Домой»</h1>' +
-          '  <p class="subtitle">Приложение откроется на весь экран, как из App Store — без полосок браузера.</p>' +
+          '  <p class="subtitle">Откроется на весь экран, как обычное приложение, без полосок браузера.</p>' +
           '  <div class="steps">' +
           '    <div class="step">' +
           '      <div class="step-num">1</div>' +
@@ -390,7 +380,7 @@
           '      <div class="step-text">Нажми <strong>«Добавить»</strong> и открой иконку <strong>DZU</strong> с рабочего стола</div>' +
           '    </div>' +
           '  </div>' +
-          '  <p class="hint-note">Байрай! Весь прогресс и словарь сохраняются прямо на твоём iPhone.</p>' +
+          '  <p class="hint-note">Весь прогресс и словарь сохраняются прямо на твоём iPhone.</p>' +
           '</section>' +
           '<div class="safari-arrow" aria-hidden="true">' +
           '  <span>Кнопка «Поделиться» внизу</span>' +
@@ -408,7 +398,7 @@
           '  <div class="steps">' +
           '    <div class="step">' +
           '      <div class="step-num">1</div>' +
-          '      <div class="step-text">Нажми значок <strong>Safari</strong> ' + compassSvg + ' внизу справа (или меню «•••» → «Открыть в Safari»)</div>' +
+          '      <div class="step-text">Нажми значок <strong>Safari</strong> ' + compassSvg + ' внизу справа (или меню «•••» -> «Открыть в Safari»)</div>' +
           '    </div>' +
           '    <div class="step">' +
           '      <div class="step-num">2</div>' +
@@ -429,7 +419,7 @@
           '  <div class="app-icon-wrap"><img src="icons/Icon-192.png" alt="DZU"></div>' +
           '  <div class="badge">Приложение для Android</div>' +
           '  <h1>Скачай DZU для Android</h1>' +
-          '  <p class="subtitle">Эта страница предназначена для установки на iPhone. Для Android есть полноценное приложение с быстрой работой и вибрацией.</p>' +
+          '  <p class="subtitle">Эта страница нужна для установки на iPhone. Для Android есть отдельное приложение с быстрой работой и вибрацией.</p>' +
           '  ' + rustoreBtn +
           (LANDING_URL ? '<a class="btn secondary" href="' + LANDING_URL + '">О приложении DZU</a>' : '') +
           '</section>';
